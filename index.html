@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMX Studios — Cinematic Videography & Photography</title>
+  <meta name="description" content="HMX Studios produziert und schneidet professionelle Videos und Fotos für Unternehmen, Hochzeiten und Events." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cormorant Garamond', 'Georgia', 'serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────── */
+    :root {
+      --gold:    #C4933F;
+      --gold-l:  #D4A855;
+      --bg:      #080808;
+      --surface: #111111;
+      --border:  #1C1C1C;
+      --text:    #EEEBE4;
+      --muted:   #5A5A5A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── GSAP initial hide ─────────────────────────────────────── */
+    .gsap-reveal { visibility: hidden; }
+
+    /* ── Film grain ────────────────────────────────────────────── */
+    .film-grain {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 50; opacity: 0.05; mix-blend-mode: overlay;
+      background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%25" height="100%25" filter="url(%23n)"/></svg>');
+    }
+    .grain-page {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9000; opacity: 0.03;
+      background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" stitchTiles="stitch"/></filter><rect width="300" height="300" filter="url(%23g)"/></svg>');
+      background-repeat: repeat;
+    }
+
+    /* ── Grid bg ───────────────────────────────────────────────── */
+    .bg-grid-theme {
+      background-size: 60px 60px;
+      background-image:
+        linear-gradient(to right, rgba(238,235,228,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(238,235,228,0.04) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    }
+
+    /* ── Text effects ──────────────────────────────────────────── */
+    .text-3d-matte {
+      color: #fff;
+      text-shadow: 0 10px 30px rgba(255,255,255,.12), 0 2px 4px rgba(255,255,255,.06);
+    }
+    .text-silver-matte {
+      background: linear-gradient(180deg, #FFF 0%, rgba(255,255,255,.38) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; transform: translateZ(0);
+      filter: drop-shadow(0 10px 20px rgba(255,255,255,.1)) drop-shadow(0 2px 4px rgba(255,255,255,.06));
+    }
+    .text-card-silver {
+      background: linear-gradient(180deg, #FFF 0%, #A1A1AA 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; transform: translateZ(0);
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,.8)) drop-shadow(0 4px 8px rgba(0,0,0,.6));
+    }
+
+    /* ── Deep cinematic card ───────────────────────────────────── */
+    .premium-depth-card {
+      background: linear-gradient(145deg, #0E1D42 0%, #080E1D 100%);
+      box-shadow:
+        0 40px 100px -20px rgba(0,0,0,.95),
+        0 20px 40px  -20px rgba(0,0,0,.9),
+        inset 0  1px 2px rgba(255,255,255,.12),
+        inset 0 -2px 4px rgba(0,0,0,.8);
+      border: 1px solid rgba(196,147,63,.08);
+      position: relative;
+    }
+    .card-sheen {
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 50;
+      background: radial-gradient(800px circle at var(--mouse-x,50%) var(--mouse-y,50%), rgba(196,147,63,.05) 0%, transparent 40%);
+      mix-blend-mode: screen; transition: opacity .3s ease;
+    }
+
+    /* ── iPhone hardware ───────────────────────────────────────── */
+    .iphone-bezel {
+      background: #111;
+      box-shadow:
+        inset 0 0 0 2px #52525B, inset 0 0 0 7px #000,
+        0 40px 80px -15px rgba(0,0,0,.9), 0 15px 25px -5px rgba(0,0,0,.7);
+      transform-style: preserve-3d;
+    }
+    .hardware-btn {
+      background: linear-gradient(90deg, #404040 0%, #171717 100%);
+      box-shadow: -2px 0 5px rgba(0,0,0,.8), inset -1px 0 1px rgba(255,255,255,.15), inset 1px 0 2px rgba(0,0,0,.8);
+      border-left: 1px solid rgba(255,255,255,.05);
+    }
+    .screen-glare { background: linear-gradient(110deg, rgba(255,255,255,.08) 0%, transparent 45%); }
+    .widget-depth {
+      background: linear-gradient(180deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,.01) 100%);
+      box-shadow: 0 10px 20px rgba(0,0,0,.3), inset 0 1px 1px rgba(255,255,255,.05), inset 0 -1px 1px rgba(0,0,0,.5);
+      border: 1px solid rgba(255,255,255,.03);
+    }
+
+    /* ── Floating glass badge ──────────────────────────────────── */
+    .floating-ui-badge {
+      background: linear-gradient(135deg, rgba(255,255,255,.08) 0%, rgba(255,255,255,.01) 100%);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.1),
+        0 25px 50px -12px rgba(0,0,0,.8),
+        inset 0 1px 1px rgba(255,255,255,.2),
+        inset 0 -1px 1px rgba(0,0,0,.5);
+    }
+
+    /* ── Tactile CTA buttons ───────────────────────────────────── */
+    .btn-modern-light, .btn-modern-dark { transition: all .4s cubic-bezier(.25,1,.5,1); }
+    .btn-modern-light {
+      background: linear-gradient(180deg, #fff 0%, #F1F5F9 100%); color: #0F172A;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 2px 4px rgba(0,0,0,.1), 0 12px 24px -4px rgba(0,0,0,.3),
+        inset 0 1px 1px #fff, inset 0 -3px 6px rgba(0,0,0,.06);
+    }
+    .btn-modern-light:hover { transform: translateY(-3px);
+      box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 6px 12px rgba(0,0,0,.15), 0 20px 32px -6px rgba(0,0,0,.4),
+        inset 0 1px 1px #fff, inset 0 -3px 6px rgba(0,0,0,.06); }
+    .btn-modern-light:active { transform: translateY(1px);
+      background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%); }
+    .btn-modern-dark {
+      background: linear-gradient(180deg, #27272A 0%, #18181B 100%); color: #fff;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 2px 4px rgba(0,0,0,.6), 0 12px 24px -4px rgba(0,0,0,.9),
+        inset 0 1px 1px rgba(255,255,255,.15), inset 0 -3px 6px rgba(0,0,0,.8);
+    }
+    .btn-modern-dark:hover { transform: translateY(-3px);
+      background: linear-gradient(180deg, #3F3F46 0%, #27272A 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.15), 0 6px 12px rgba(0,0,0,.7), 0 20px 32px -6px rgba(0,0,0,1),
+        inset 0 1px 1px rgba(255,255,255,.2), inset 0 -3px 6px rgba(0,0,0,.8); }
+    .btn-modern-dark:active { transform: translateY(1px); background: #18181B; }
+
+    /* ── Progress ring ─────────────────────────────────────────── */
+    .progress-ring {
+      transform: rotate(-90deg); transform-origin: center;
+      stroke-dasharray: 402; stroke-dashoffset: 402; stroke-linecap: round;
+    }
+
+    /* ── Mockup responsive scale ───────────────────────────────── */
+    .mockup-scale { transform: scale(.65); }
+    @media (min-width: 768px)  { .mockup-scale { transform: scale(.82); } }
+    @media (min-width: 1024px) { .mockup-scale { transform: scale(1);   } }
+
+    /* ── Card 3-col grid ───────────────────────────────────────── */
+    .card-grid {
+      position: relative; width: 100%; height: 100%;
+      max-width: 1280px; margin: 0 auto; padding: 1.5rem 1rem;
+      display: flex; flex-direction: column;
+      justify-content: space-evenly; align-items: center; z-index: 10;
+    }
+    @media (min-width: 1024px) {
+      .card-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 2rem; padding: 0 3rem;
+        align-items: center; justify-content: unset;
+      }
+    }
+    .card-col-left  { order: 3; text-align: center; width: 100%; }
+    .card-col-mid   { order: 2; width: 100%; }
+    .card-col-right { order: 1; text-align: center; width: 100%; }
+    @media (min-width: 1024px) {
+      .card-col-left  { order: 1; text-align: left; }
+      .card-col-mid   { order: 2; }
+      .card-col-right { order: 3; text-align: right; }
+    }
+
+    /* ── Nav link ──────────────────────────────────────────────── */
+    .nav-link {
+      font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--muted); transition: color .2s ease;
+    }
+    .nav-link:hover { color: var(--text); }
+
+    /* ── Section label ─────────────────────────────────────────── */
+    .section-label {
+      font-family: 'Inter', sans-serif; font-size: .6875rem;
+      letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
+    }
+    .gold-line { display: block; height: 1px; background: var(--gold); }
+
+    /* ── Service cards ─────────────────────────────────────────── */
+    .service-card { position: relative; overflow: hidden; aspect-ratio: 4/5; cursor: pointer; }
+    .service-card .card-bg { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.25,.46,.45,.94); }
+    .service-card:hover .card-bg { transform: scale(1.05); }
+    .service-card .card-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,.95) 0%, rgba(8,8,8,.4) 50%, rgba(8,8,8,.1) 100%);
+      transition: background .4s ease;
+    }
+    .service-card:hover .card-overlay {
+      background: linear-gradient(to top, rgba(8,8,8,.98) 0%, rgba(8,8,8,.6) 50%, rgba(8,8,8,.2) 100%);
+    }
+    .service-card .card-desc { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .35s ease; }
+    .service-card:hover .card-desc { opacity: 1; transform: translateY(0); }
+
+    /* ── Work grid ─────────────────────────────────────────────── */
+    .work-item { position: relative; overflow: hidden; aspect-ratio: 16/9; cursor: pointer; }
+    .work-item .work-overlay {
+      position: absolute; inset: 0; background: rgba(8,8,8,.55);
+      transition: background .3s ease; display: flex; align-items: flex-end; padding: 1.25rem;
+    }
+    .work-item:hover .work-overlay { background: rgba(8,8,8,.2); }
+    .work-item .work-label { opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
+    .work-item:hover .work-label { opacity: 1; transform: translateY(0); }
+
+    /* ── Buttons (page) ────────────────────────────────────────── */
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--gold); color: var(--bg);
+      font-size: .75rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+      padding: 1rem 2rem; transition: background .2s ease; cursor: pointer;
+    }
+    .btn-gold:hover { background: var(--gold-l); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: .5rem;
+      border: 1px solid var(--border); color: var(--muted);
+      font-size: .75rem; letter-spacing: .12em; text-transform: uppercase;
+      padding: 1rem 2rem; transition: border-color .2s ease, color .2s ease; cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--text); }
+
+    /* ── Scroll reveal ─────────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .service-card .card-bg, .service-card .card-desc,
+      .work-item .work-overlay, .work-item .work-label { transition: none !important; }
+    }
+
+    /* ── Focus visible ─────────────────────────────────────────── */
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- Page grain -->
+<div class="grain-page" aria-hidden="true"></div>
+
+<!-- ─── NAV ──────────────────────────────────────────────────────── -->
+<nav id="main-nav" aria-label="Hauptnavigation"
+     class="fixed top-4 left-4 right-4 z-[1000] rounded-sm"
+     style="background:rgba(8,8,8,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #1C1C1C;">
+  <div class="flex items-center justify-between px-5 py-3.5">
+    <a href="#" class="font-display text-xl font-bold tracking-widest" style="color:var(--text)" aria-label="HMX Studios">
+      HMX<span style="color:var(--gold)">.</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#services" class="nav-link">Leistungen</a>
+      <a href="#work"     class="nav-link">Arbeiten</a>
+      <a href="#about"    class="nav-link">Über uns</a>
+      <a href="#prozess"  class="nav-link">Prozess</a>
+    </div>
+    <a href="#kontakt" class="hidden md:inline-flex items-center gap-2 px-4 py-2 text-xs tracking-widest uppercase font-medium transition-all duration-200 cursor-pointer"
+       style="border:1px solid var(--gold);color:var(--gold);"
+       onmouseover="this.style.background='var(--gold)';this.style.color='var(--bg)'"
+       onmouseout="this.style.background='';this.style.color='var(--gold)'">
+      Anfrage stellen
+    </a>
+  </div>
+</nav>
+
+<!-- ─── HERO (GSAP Scroll Pinned) ────────────────────────────────── -->
+<section id="hero-container"
+         class="relative w-screen h-screen overflow-hidden flex items-center justify-center"
+         style="perspective:1500px;background:var(--bg);">
+
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="bg-grid-theme absolute inset-0 z-0 pointer-events-none opacity-50" aria-hidden="true"></div>
+
+  <!-- Background warm glow -->
+  <div class="absolute top-0 right-0 pointer-events-none" style="width:55vw;height:55vw;border-radius:50%;background:radial-gradient(circle,#C4933F 0%,transparent 70%);opacity:.06;" aria-hidden="true"></div>
+
+  <!-- ── Hero text (initial view) ──────────────────────────────── -->
+  <div class="hero-text-wrapper absolute z-10 flex flex-col items-center justify-center text-center px-4" style="width:100vw">
+    <h1 class="text-track gsap-reveal text-3d-matte font-display font-bold tracking-tight mb-2"
+        style="font-size:clamp(3.5rem,8.5vw,9rem);line-height:.95;letter-spacing:-.02em">
+      Wir erzählen
+    </h1>
+    <h1 class="text-days gsap-reveal text-silver-matte font-display font-extrabold"
+        style="font-size:clamp(3.5rem,8.5vw,9rem);line-height:.95;letter-spacing:-.025em">
+      deine Geschichte.
+    </h1>
+  </div>
+
+  <!-- ── CTA (end of scroll timeline) ─────────────────────────── -->
+  <div class="cta-wrapper absolute z-10 flex flex-col items-center justify-center text-center px-4 gsap-reveal pointer-events-auto" style="width:100vw">
+    <h2 class="text-silver-matte font-display font-bold tracking-tight mb-6"
+        style="font-size:clamp(2.8rem,6vw,7rem)">
+      Jetzt anfragen.
+    </h2>
+    <p class="mb-12 font-light leading-relaxed max-w-xl mx-auto" style="color:var(--muted);font-size:1.125rem">
+      Ob Imagefilm, Hochzeit oder Event — wir freuen uns auf Ihr Projekt.<br />
+      Schreiben Sie uns, und wir melden uns innerhalb von 24 Stunden.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-6">
+      <a href="mailto:hello@hmxstudios.de"
+         class="btn-modern-light flex items-center justify-center gap-3 rounded-[1.25rem]"
+         style="padding:.875rem 2rem">
+        <svg width="20" height="16" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 20 16" aria-hidden="true">
+          <rect x=".75" y=".75" width="18.5" height="14.5" rx="1.5"/>
+          <path d=".75 3L10 9.5 19.25 3"/>
+        </svg>
+        <div class="text-left">
+          <div style="font-size:.625rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#94a3b8;margin-bottom:-2px">Schreiben Sie uns</div>
+          <div style="font-size:1rem;font-weight:700;line-height:1;letter-spacing:-.01em">hello@hmxstudios.de</div>
+        </div>
+      </a>
+      <a href="tel:+4989123456789"
+         class="btn-modern-dark flex items-center justify-center gap-3 rounded-[1.25rem]"
+         style="padding:.875rem 2rem">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2 4.5s1.5 3.75 3.75 5.25L8.5 7.25c.75 1.5 3 4.5 4.5 4.5L10.5 14.5c2.25 2.25 6 3.75 6 3.75l1.5-1.5c1.5 1.5 1.5 4.5 0 4.5C15 21 3 9 3 6c0-1.5 3-1.5 4.5 0L6 7.5C5.25 6 2.25 3 2 4.5z"/>
+        </svg>
+        <div class="text-left">
+          <div style="font-size:.625rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#71717a;margin-bottom:-2px">Rufen Sie an</div>
+          <div style="font-size:1rem;font-weight:700;line-height:1;letter-spacing:-.01em">+49 89 123 456 789</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Main deep-blue card ───────────────────────────────────── -->
+  <div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none" style="perspective:1500px">
+    <div id="main-card"
+         class="main-card premium-depth-card gsap-reveal flex items-center justify-center pointer-events-auto overflow-hidden"
+         style="position:relative;width:92vw;height:92vh;border-radius:32px;">
+
+      <div class="card-sheen" aria-hidden="true"></div>
+
+      <!-- Gold top accent bar -->
+      <div class="absolute top-0 left-0 right-0 z-30" style="height:3px;background:linear-gradient(90deg,transparent,#C4933F 30%,#C4933F 70%,transparent)" aria-hidden="true"></div>
+
+      <div class="card-grid">
+
+        <!-- RIGHT (top on mobile): Brand name -->
+        <div class="card-right-text card-col-right gsap-reveal">
+          <h2 class="text-card-silver font-display font-black uppercase"
+              style="font-size:clamp(4rem,8vw,8rem);letter-spacing:-.04em;line-height:1">
+            HMX
+          </h2>
+        </div>
+
+        <!-- CENTER: iPhone mockup -->
+        <div class="mockup-scroll-wrapper card-col-mid" style="height:380px;display:flex;align-items:center;justify-content:center;perspective:1000px">
+          <div class="mockup-scale" style="position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%">
+
+            <!-- iPhone bezel -->
+            <div class="iphone-bezel" id="iphone-mockup"
+                 style="position:relative;width:280px;height:580px;border-radius:3rem;display:flex;flex-direction:column;will-change:transform">
+
+              <!-- Hardware buttons -->
+              <div class="hardware-btn absolute rounded-l-md" style="top:120px;left:-3px;width:3px;height:25px" aria-hidden="true"></div>
+              <div class="hardware-btn absolute rounded-l-md" style="top:160px;left:-3px;width:3px;height:45px" aria-hidden="true"></div>
+              <div class="hardware-btn absolute rounded-l-md" style="top:220px;left:-3px;width:3px;height:45px" aria-hidden="true"></div>
+              <div class="hardware-btn absolute rounded-r-md" style="top:170px;right:-3px;width:3px;height:70px;transform:scaleX(-1)" aria-hidden="true"></div>
+
+              <!-- Screen -->
+              <div style="position:absolute;inset:7px;background:#050914;border-radius:2.5rem;overflow:hidden;box-shadow:inset 0 0 15px #000;color:#fff;z-index:10">
+                <div class="screen-glare absolute inset-0 z-40 pointer-events-none" aria-hidden="true"></div>
+
+                <!-- Dynamic Island -->
+                <div style="position:absolute;top:5px;left:50%;transform:translateX(-50%);width:100px;height:28px;background:#000;border-radius:999px;z-index:50;display:flex;align-items:center;justify-content:flex-end;padding-right:.75rem">
+                  <div style="width:6px;height:6px;border-radius:50%;background:#C4933F;box-shadow:0 0 8px rgba(196,147,63,.8);animation:pulse 1.8s ease-in-out infinite"></div>
+                </div>
+
+                <!-- App content -->
+                <div style="position:relative;width:100%;height:100%;padding:3rem 1.25rem 2rem;display:flex;flex-direction:column">
+
+                  <!-- Header -->
+                  <div class="phone-widget" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem">
+                    <div>
+                      <div style="font-size:.625rem;color:#a3a3a3;text-transform:uppercase;letter-spacing:.15em;font-weight:700;margin-bottom:.25rem">HMX Client</div>
+                      <div style="font-size:1.25rem;font-weight:700;letter-spacing:-.02em">Portal</div>
+                    </div>
+                    <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.875rem;color:#e4e4e7">
+                      HM
+                    </div>
+                  </div>
+
+                  <!-- Progress ring -->
+                  <div class="phone-widget" style="position:relative;width:176px;height:176px;margin:0 auto 2rem;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 15px 25px rgba(0,0,0,.8))">
+                    <svg style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+                      <circle cx="88" cy="88" r="64" fill="none" stroke="rgba(255,255,255,.03)" stroke-width="12"/>
+                      <circle class="progress-ring" cx="88" cy="88" r="64" fill="none" stroke="#C4933F" stroke-width="12"/>
+                    </svg>
+                    <div style="text-align:center;z-index:10;display:flex;flex-direction:column;align-items:center">
+                      <span class="counter-val" style="font-size:2.5rem;font-weight:800;letter-spacing:-.04em;color:#fff">0</span>
+                      <span style="font-size:.5rem;color:rgba(253,230,138,.5);text-transform:uppercase;letter-spacing:.12em;font-weight:700;margin-top:.25rem">Projekte</span>
+                    </div>
+                  </div>
+
+                  <!-- Widgets -->
+                  <div style="display:flex;flex-direction:column;gap:.75rem">
+                    <div class="phone-widget widget-depth" style="border-radius:1rem;padding:.75rem;display:flex;align-items:center">
+                      <div style="width:40px;height:40px;border-radius:.75rem;background:linear-gradient(135deg,rgba(196,147,63,.2),rgba(196,147,63,.05));border:1px solid rgba(196,147,63,.2);display:flex;align-items:center;justify-content:center;margin-right:.75rem;flex-shrink:0">
+                        <svg width="16" height="16" fill="none" stroke="#C4933F" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="2" y="5" width="20" height="14" rx="2"/>
+                          <path d="M7 5V3M17 5V3M7 21v-2M17 21v-2M2 10h20M2 14h20"/>
+                        </svg>
+                      </div>
+                      <div style="flex:1">
+                        <div style="height:8px;width:96px;background:#d4d4d8;border-radius:999px;margin-bottom:8px"></div>
+                        <div style="height:6px;width:64px;background:#52525b;border-radius:999px"></div>
+                      </div>
+                    </div>
+                    <div class="phone-widget widget-depth" style="border-radius:1rem;padding:.75rem;display:flex;align-items:center">
+                      <div style="width:40px;height:40px;border-radius:.75rem;background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(52,211,153,.05));border:1px solid rgba(52,211,153,.2);display:flex;align-items:center;justify-content:center;margin-right:.75rem;flex-shrink:0">
+                        <svg width="16" height="16" fill="none" stroke="#34d399" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                      </div>
+                      <div style="flex:1">
+                        <div style="height:8px;width:80px;background:#d4d4d8;border-radius:999px;margin-bottom:8px"></div>
+                        <div style="height:6px;width:48px;background:#52525b;border-radius:999px"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Home indicator -->
+                  <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:120px;height:4px;background:rgba(255,255,255,.2);border-radius:999px"></div>
+                </div>
+              </div>
+            </div><!-- /iphone-bezel -->
+
+            <!-- Floating badge 1: Film geliefert -->
+            <div class="floating-badge" style="position:absolute;top:24px;left:-15px;display:flex;align-items:center;gap:.75rem;border-radius:1rem;padding:.75rem 1rem">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,rgba(196,147,63,.2),rgba(196,147,63,.05));border:1px solid rgba(196,147,63,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="16" height="16" fill="none" stroke="#C4933F" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.87v6.26a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
+                </svg>
+              </div>
+              <div>
+                <p style="color:#fff;font-size:.8125rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap">Film geliefert</p>
+                <p style="color:rgba(253,230,138,.5);font-size:.6875rem;white-space:nowrap">Hochzeit 4K · approved</p>
+              </div>
+            </div>
+
+            <!-- Floating badge 2: Imagefilm live -->
+            <div class="floating-badge" style="position:absolute;bottom:48px;right:-15px;display:flex;align-items:center;gap:.75rem;border-radius:1rem;padding:.75rem 1rem">
+              <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,rgba(52,211,153,.2),rgba(52,211,153,.05));border:1px solid rgba(52,211,153,.3);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="16" height="16" fill="none" stroke="#34d399" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+              </div>
+              <div>
+                <p style="color:#fff;font-size:.8125rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap">Imagefilm live</p>
+                <p style="color:rgba(167,243,208,.5);font-size:.6875rem;white-space:nowrap">Freigabe erteilt</p>
+              </div>
+            </div>
+
+          </div><!-- /mockup-scale -->
+        </div><!-- /mockup-scroll-wrapper -->
+
+        <!-- LEFT (bottom on mobile): Description text -->
+        <div class="card-left-text card-col-left gsap-reveal">
+          <h3 class="font-display font-bold text-white mb-0 lg:mb-5"
+              style="font-size:clamp(1.5rem,3vw,2.5rem);letter-spacing:-.02em;line-height:1.1">
+            Cinematik, die bewegt.
+          </h3>
+          <p class="hidden md:block leading-relaxed" style="font-size:clamp(.875rem,1.2vw,1.0625rem);color:rgba(219,234,254,.6);max-width:320px;margin-top:1rem">
+            <span style="color:#fff;font-weight:600">HMX Studios</span> produziert
+            cinematic Videos und Fotos für Unternehmen, Hochzeiten und Events —
+            mit einem Blick für Momente, die bleiben.
+          </p>
+        </div>
+
+      </div><!-- /card-grid -->
+    </div><!-- /main-card -->
+  </div>
+
+</section><!-- /hero-container -->
+
+<!-- ─── SERVICES ──────────────────────────────────────────────────── -->
+<section id="services" class="py-24 px-6 md:px-14 lg:px-20" aria-labelledby="services-heading">
+  <div style="max-width:1152px;margin:0 auto">
+    <div class="flex items-end justify-between mb-14 reveal">
+      <div>
+        <p class="section-label mb-3">Leistungen</p>
+        <h2 id="services-heading" class="font-display text-4xl md:text-5xl font-semibold leading-tight">
+          Was wir für<br>Sie erschaffen
+        </h2>
+      </div>
+      <a href="#kontakt" class="hidden md:inline text-xs tracking-widest uppercase pb-0.5 transition-colors duration-200 cursor-pointer"
+         style="color:var(--gold);border-bottom:1px solid var(--gold)">
+        Alle Leistungen →
+      </a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Unternehmen -->
+      <article class="service-card rounded-sm">
+        <div class="card-bg absolute inset-0" style="background:linear-gradient(135deg,#1a1a2e 0%,#16213e 40%,#0f3460 100%)">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,rgba(196,147,63,.08),transparent)"></div>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="absolute inset-0 z-10 flex flex-col justify-end p-7">
+          <p class="section-label mb-2">01</p>
+          <h3 class="font-display text-3xl font-semibold mb-3">Unternehmen</h3>
+          <p class="card-desc font-body text-sm leading-relaxed" style="color:var(--muted)">
+            Imagefilme, Produktvideos, Recruiting-Content und Corporate Fotografie — wir übersetzen Ihre Marke in bewegte und statische Bilder, die bleiben.
+          </p>
+        </div>
+      </article>
+      <!-- Hochzeiten -->
+      <article class="service-card rounded-sm">
+        <div class="card-bg absolute inset-0" style="background:linear-gradient(135deg,#1c1410 0%,#2d1f15 40%,#3d2b1a 100%)">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,rgba(196,147,63,.12),transparent)"></div>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="absolute inset-0 z-10 flex flex-col justify-end p-7">
+          <p class="section-label mb-2">02</p>
+          <h3 class="font-display text-3xl font-semibold mb-3">Hochzeiten</h3>
+          <p class="card-desc font-body text-sm leading-relaxed" style="color:var(--muted)">
+            Ihr schönster Tag, für immer festgehalten. Cinematic Hochzeitsfilme und Fotografie, die Emotionen transportieren — nicht nur dokumentieren.
+          </p>
+        </div>
+      </article>
+      <!-- Events -->
+      <article class="service-card rounded-sm">
+        <div class="card-bg absolute inset-0" style="background:linear-gradient(135deg,#0e1a12 0%,#162410 40%,#1e3018 100%)">
+          <div style="position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,rgba(196,147,63,.07),transparent)"></div>
+        </div>
+        <div class="card-overlay"></div>
+        <div class="absolute inset-0 z-10 flex flex-col justify-end p-7">
+          <p class="section-label mb-2">03</p>
+          <h3 class="font-display text-3xl font-semibold mb-3">Events</h3>
+          <p class="card-desc font-body text-sm leading-relaxed" style="color:var(--muted)">
+            Konferenzen, Galas, Produktlaunches — wir fangen die Energie des Moments ein und verwandeln ihn in Content, der nachhallt.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WORK ───────────────────────────────────────────────────────── -->
+<section id="work" class="py-24 px-6 md:px-14 lg:px-20" style="background:var(--surface)" aria-labelledby="work-heading">
+  <div style="max-width:1152px;margin:0 auto">
+    <div class="mb-14 reveal">
+      <p class="section-label mb-3">Ausgewählte Arbeiten</p>
+      <h2 id="work-heading" class="font-display text-4xl md:text-5xl font-semibold leading-tight">Selected Work</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <article class="work-item rounded-sm reveal"><div class="absolute inset-0" style="background:linear-gradient(160deg,#1a1f2e,#0d1117)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Unternehmen</p><p class="font-display text-lg font-semibold">Siemens AG — Imagefilm 2024</p></div></div></article>
+      <article class="work-item rounded-sm reveal" style="transition-delay:.1s"><div class="absolute inset-0" style="background:linear-gradient(160deg,#2a1f14,#150f08)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Hochzeit</p><p class="font-display text-lg font-semibold">Julia & Markus — Tegernsee</p></div></div></article>
+      <article class="work-item rounded-sm reveal" style="transition-delay:.2s"><div class="absolute inset-0" style="background:linear-gradient(160deg,#141c14,#080e08)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Event</p><p class="font-display text-lg font-semibold">BMW M Gala München</p></div></div></article>
+      <article class="work-item rounded-sm reveal" style="transition-delay:.05s"><div class="absolute inset-0" style="background:linear-gradient(160deg,#1f1428,#0e0814)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Unternehmen</p><p class="font-display text-lg font-semibold">Allianz — Recruiting Campaign</p></div></div></article>
+      <article class="work-item rounded-sm reveal" style="transition-delay:.15s"><div class="absolute inset-0" style="background:linear-gradient(160deg,#1a1410,#0f0c08)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Hochzeit</p><p class="font-display text-lg font-semibold">Sophie & Thomas — Schloss Elmau</p></div></div></article>
+      <article class="work-item rounded-sm reveal" style="transition-delay:.25s"><div class="absolute inset-0" style="background:linear-gradient(160deg,#101820,#080e14)"></div><div class="work-overlay"><div class="work-label"><p class="text-xs tracking-widest uppercase mb-1" style="color:var(--gold)">Event</p><p class="font-display text-lg font-semibold">TEDxMünchen 2024</p></div></div></article>
+    </div>
+    <div class="mt-10 text-center reveal">
+      <a href="#kontakt" class="btn-outline">
+        Alle Projekte ansehen
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 5H13M9 1L13 5L9 9"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ──────────────────────────────────────────────────────── -->
+<section class="py-20 px-6 md:px-14 lg:px-20" style="border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div style="max-width:1152px;margin:0 auto">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="reveal text-center md:text-left">
+        <p class="font-display font-bold" style="font-size:clamp(3rem,6vw,5.5rem);line-height:1;color:var(--gold)">120+</p>
+        <p class="font-body text-xs tracking-widest uppercase mt-2" style="color:var(--muted)">Projekte</p>
+      </div>
+      <div class="reveal text-center md:text-left" style="transition-delay:.1s">
+        <p class="font-display font-bold" style="font-size:clamp(3rem,6vw,5.5rem);line-height:1;color:var(--gold)">5</p>
+        <p class="font-body text-xs tracking-widest uppercase mt-2" style="color:var(--muted)">Jahre Erfahrung</p>
+      </div>
+      <div class="reveal text-center md:text-left" style="transition-delay:.2s">
+        <p class="font-display font-bold" style="font-size:clamp(3rem,6vw,5.5rem);line-height:1;color:var(--gold)">48</p>
+        <p class="font-body text-xs tracking-widest uppercase mt-2" style="color:var(--muted)">Hochzeiten</p>
+      </div>
+      <div class="reveal text-center md:text-left" style="transition-delay:.3s">
+        <p class="font-display font-bold" style="font-size:clamp(3rem,6vw,5.5rem);line-height:1;color:var(--gold)">3</p>
+        <p class="font-body text-xs tracking-widest uppercase mt-2" style="color:var(--muted)">Kontinente</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ──────────────────────────────────────────────────────── -->
+<section id="about" class="py-24 px-6 md:px-14 lg:px-20">
+  <div style="max-width:1152px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:4rem;align-items:center">
+    <div class="reveal">
+      <p class="section-label mb-4">Über HMX Studios</p>
+      <h2 id="about-heading" class="font-display text-4xl md:text-5xl font-semibold leading-tight mb-8">
+        Bild für Bild.<br />
+        <span class="italic" style="color:var(--gold)">Frame für Frame.</span>
+      </h2>
+      <div class="space-y-5 font-body leading-relaxed" style="font-size:.9375rem;color:var(--muted);max-width:32rem">
+        <p>HMX Studios entstand aus einer einfachen Überzeugung: Jede Geschichte verdient es, außergewöhnlich erzählt zu werden. Ob Imagefilm für einen DAX-Konzern oder der erste Tanz eines Brautpaares — wir bringen die gleiche Sorgfalt, das gleiche Handwerk und dieselbe cinematische Leidenschaft mit.</p>
+        <p>Unser Team aus Kameramenschen, Schnittmeistern und Coloristen arbeitet mit professionellem Kinobild-Equipment und einem Auge für Details, die andere übersehen.</p>
+      </div>
+      <div class="mt-10">
+        <a href="#prozess" class="inline-flex items-center gap-2 text-sm tracking-widest uppercase pb-0.5 transition-colors duration-200 cursor-pointer"
+           style="color:var(--gold);border-bottom:1px solid var(--gold)">
+          Unser Prozess
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 4.5H11M7.5 1L11 4.5L7.5 8"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROCESS ────────────────────────────────────────────────────── -->
+<section id="prozess" class="py-24 px-6 md:px-14 lg:px-20" style="background:var(--surface)">
+  <div style="max-width:1152px;margin:0 auto">
+    <div class="mb-16 reveal">
+      <p class="section-label mb-3">Wie wir arbeiten</p>
+      <h2 class="font-display text-4xl md:text-5xl font-semibold leading-tight">Unser Prozess</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="reveal">
+        <p class="font-display font-bold select-none" style="font-size:5rem;line-height:1;color:var(--border)">01</p>
+        <span class="gold-line mt-3 mb-5" style="width:3rem"></span>
+        <h3 class="font-display text-2xl font-semibold mb-3">Briefing & Konzept</h3>
+        <p class="font-body text-sm leading-relaxed" style="color:var(--muted)">Wir lernen Ihre Geschichte kennen. In einem ausführlichen Gespräch klären wir Vision, Zielgruppe, Stil und Budget — und entwickeln ein maßgeschneidertes Konzept.</p>
+      </div>
+      <div class="reveal" style="transition-delay:.12s">
+        <p class="font-display font-bold select-none" style="font-size:5rem;line-height:1;color:var(--border)">02</p>
+        <span class="gold-line mt-3 mb-5" style="width:3rem"></span>
+        <h3 class="font-display text-2xl font-semibold mb-3">Produktion</h3>
+        <p class="font-body text-sm leading-relaxed" style="color:var(--muted)">Unsere Crew kommt mit professionellem Kinobild-Equipment. Jede Einstellung ist geplant, jeder Moment dokumentiert — mit dem Blick fürs Wesentliche.</p>
+      </div>
+      <div class="reveal" style="transition-delay:.24s">
+        <p class="font-display font-bold select-none" style="font-size:5rem;line-height:1;color:var(--border)">03</p>
+        <span class="gold-line mt-3 mb-5" style="width:3rem"></span>
+        <h3 class="font-display text-2xl font-semibold mb-3">Schnitt & Lieferung</h3>
+        <p class="font-body text-sm leading-relaxed" style="color:var(--muted)">Professioneller Schnitt, Farbkorrektur und Sound Design. Sie erhalten einen Rohschnitt zur Freigabe — und danach den finalen Film, dem nichts fehlt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ────────────────────────────────────────────────────────── -->
+<section id="kontakt" class="py-32 px-6 md:px-14 lg:px-20" style="position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 50%,rgba(196,147,63,.06) 0%,transparent 70%);pointer-events:none" aria-hidden="true"></div>
+  <div style="max-width:56rem;margin:0 auto;text-align:center;position:relative;z-index:10">
+    <p class="section-label mb-6 reveal">Bereit?</p>
+    <h2 class="font-display font-semibold leading-tight reveal mb-8"
+        style="font-size:clamp(2.5rem,5.5vw,5rem);letter-spacing:-.01em;transition-delay:.1s">
+      Lass uns deine<br />Geschichte erzählen.
+    </h2>
+    <p class="font-body leading-relaxed max-w-xl mx-auto mb-12 reveal" style="color:var(--muted);font-size:1rem;transition-delay:.2s">
+      Ob Imagefilm, Hochzeit oder Event — wir freuen uns auf Ihr Projekt. Schreiben Sie uns, und wir melden uns innerhalb von 24 Stunden.
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 reveal" style="transition-delay:.3s">
+      <a href="mailto:hello@hmxstudios.de" class="btn-gold">
+        <svg width="16" height="13" viewBox="0 0 16 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="11.5" rx="1.5"/><path d=".75 2.5L8 7.5 15.25 2.5"/></svg>
+        hello@hmxstudios.de
+      </a>
+      <a href="tel:+4989123456789" class="btn-outline">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1.5C1 1.5 2 4 4 5.5L5.5 4C6 5 8 8 9.5 8.5L8 10C9.5 12 12 13 12 13L13 12C14 11 13.5 9 12 7.5C10.5 6 9 5 8 5L7 6C6 5 5 3.5 4.5 2.5L5.5 1.5C3.5 0.5 1 0.5 1 1.5Z"/></svg>
+        +49 89 123 456 789
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────── -->
+<footer style="border-top:1px solid var(--border);padding:3rem 1.5rem" role="contentinfo">
+  <div style="max-width:1152px;margin:0 auto">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-10 mb-10">
+      <div>
+        <p class="font-display text-2xl font-bold tracking-widest mb-2">HMX<span style="color:var(--gold)">.</span></p>
+        <p class="font-body text-xs tracking-widest uppercase" style="color:var(--muted)">Cinematic Videography & Photography</p>
+      </div>
+      <nav class="flex flex-wrap gap-x-8 gap-y-3" aria-label="Footer Navigation">
+        <a href="#services" class="nav-link text-xs">Leistungen</a>
+        <a href="#work"     class="nav-link text-xs">Arbeiten</a>
+        <a href="#about"    class="nav-link text-xs">Über uns</a>
+        <a href="#prozess"  class="nav-link text-xs">Prozess</a>
+        <a href="#kontakt"  class="nav-link text-xs">Kontakt</a>
+      </nav>
+      <div style="display:flex;gap:1.25rem">
+        <a href="#" style="color:var(--muted);transition:color .2s" onmouseover="this.style.color='#C4933F'" onmouseout="this.style.color='var(--muted)'" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/></svg>
+        </a>
+        <a href="#" style="color:var(--muted);transition:color .2s" onmouseover="this.style.color='#C4933F'" onmouseout="this.style.color='var(--muted)'" aria-label="YouTube">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.95C18.88 4 12 4 12 4s-6.88 0-8.59.47A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.95C5.12 20 12 20 12 20s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" style="color:var(--muted);transition:color .2s" onmouseover="this.style.color='#C4933F'" onmouseout="this.style.color='var(--muted)'" aria-label="Vimeo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 7.42C21.91 9.64 20.35 12.67 17.33 16.5 14.21 20.5 11.57 22.5 9.42 22.5c-1.33 0-2.46-1.23-3.38-3.7L4.17 12.9C3.48 10.43 2.73 9.2 1.9 9.2c-.18 0-.82.39-1.9 1.16L0 9.12c1.2-1.05 2.38-2.1 3.54-3.16 1.6-1.38 2.8-2.11 3.59-2.18 1.88-.18 3.04 1.1 3.47 3.86.47 2.96.8 4.8.98 5.5.54 2.48 1.14 3.72 1.79 3.72.5 0 1.27-.8 2.3-2.38 1.02-1.59 1.57-2.8 1.64-3.64.14-1.37-.4-2.06-1.64-2.06-.58 0-1.18.14-1.8.41 1.19-3.9 3.47-5.8 6.82-5.67C22.13 5.6 22.07 6.27 22 7.42z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:2rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem">
+      <p class="font-body text-xs" style="color:var(--muted)">© 2024 HMX Studios. Alle Rechte vorbehalten.</p>
+      <div style="display:flex;gap:1.5rem">
+        <a href="#" class="font-body text-xs" style="color:var(--muted);transition:color .2s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">Impressum</a>
+        <a href="#" class="font-body text-xs" style="color:var(--muted);transition:color .2s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">Datenschutz</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── GSAP ───────────────────────────────────────────────────────── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/ScrollTrigger.min.js"></script>
+
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  const isMobile = window.innerWidth < 768;
+
+  /* ── Initial states ─────────────────────────────────────────── */
+  gsap.set(".text-track",  { autoAlpha: 0, y: 60, scale: .85, filter: "blur(20px)", rotationX: -20 });
+  gsap.set(".text-days",   { autoAlpha: 1, clipPath: "inset(0 100% 0 0)" });
+  gsap.set(".main-card",   { y: window.innerHeight + 200, autoAlpha: 1 });
+  gsap.set([".card-left-text", ".card-right-text", ".mockup-scroll-wrapper", ".floating-badge", ".phone-widget"], { autoAlpha: 0 });
+  gsap.set(".cta-wrapper", { autoAlpha: 0, scale: .8, filter: "blur(30px)" });
+
+  /* ── Intro (page load) ──────────────────────────────────────── */
+  gsap.timeline({ delay: .3 })
+    .to(".text-track", { duration: 1.8, autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", rotationX: 0, ease: "expo.out" })
+    .to(".text-days",  { duration: 1.4, clipPath: "inset(0 0% 0 0)", ease: "power4.inOut" }, "-=1.0");
+
+  /* ── Scroll timeline (7000px pin) ───────────────────────────── */
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: "#hero-container",
+      start: "top top",
+      end: "+=7000",
+      pin: true,
+      scrub: 1,
+      anticipatePin: 1,
+    }
+  })
+  .to([".hero-text-wrapper", ".bg-grid-theme"], { scale: 1.15, filter: "blur(20px)", opacity: .2, ease: "power2.inOut", duration: 2 }, 0)
+  .to(".main-card",  { y: 0, ease: "power3.inOut", duration: 2 }, 0)
+  .to(".main-card",  { width: "100%", height: "100%", borderRadius: "0px", ease: "power3.inOut", duration: 1.5 })
+  .fromTo(".mockup-scroll-wrapper",
+    { y: 300, z: -500, rotationX: 50, rotationY: -30, autoAlpha: 0, scale: .6 },
+    { y: 0, z: 0, rotationX: 0, rotationY: 0, autoAlpha: 1, scale: 1, ease: "expo.out", duration: 2.5 }, "-=0.8"
+  )
+  .fromTo(".phone-widget",
+    { y: 40, autoAlpha: 0, scale: .95 },
+    { y: 0, autoAlpha: 1, scale: 1, stagger: .15, ease: "back.out(1.2)", duration: 1.5 }, "-=1.5"
+  )
+  .to(".progress-ring", { strokeDashoffset: 60, duration: 2, ease: "power3.inOut" }, "-=1.2")
+  .to(".counter-val",   { innerHTML: 120, snap: { innerHTML: 1 }, duration: 2, ease: "expo.out" }, "-=2.0")
+  .fromTo(".floating-badge",
+    { y: 100, autoAlpha: 0, scale: .7, rotationZ: -10 },
+    { y: 0, autoAlpha: 1, scale: 1, rotationZ: 0, ease: "back.out(1.5)", duration: 1.5, stagger: .2 }, "-=2.0"
+  )
+  .fromTo(".card-left-text",  { x: -50, autoAlpha: 0 }, { x: 0, autoAlpha: 1, ease: "power4.out", duration: 1.5 }, "-=1.5")
+  .fromTo(".card-right-text", { x: 50, autoAlpha: 0, scale: .8 }, { x: 0, autoAlpha: 1, scale: 1, ease: "expo.out", duration: 1.5 }, "<")
+  .to({}, { duration: 2.5 })
+  .set(".hero-text-wrapper", { autoAlpha: 0 })
+  .set(".cta-wrapper", { autoAlpha: 1 })
+  .to({}, { duration: 1.5 })
+  .to([".mockup-scroll-wrapper", ".floating-badge", ".card-left-text", ".card-right-text"],
+    { scale: .9, y: -40, z: -200, autoAlpha: 0, ease: "power3.in", duration: 1.2, stagger: .05 }
+  )
+  .to(".main-card", {
+    width: isMobile ? "92vw" : "85vw",
+    height: isMobile ? "92vh" : "85vh",
+    borderRadius: isMobile ? "32px" : "40px",
+    ease: "expo.inOut", duration: 1.8,
+  }, "pullback")
+  .to(".cta-wrapper", { scale: 1, filter: "blur(0px)", ease: "expo.inOut", duration: 1.8 }, "pullback")
+  .to(".main-card", { y: -window.innerHeight - 300, ease: "power3.in", duration: 1.5 });
+
+  /* ── Mouse tilt on card ─────────────────────────────────────── */
+  let raf;
+  window.addEventListener("mousemove", e => {
+    if (window.scrollY > window.innerHeight * 2) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const card   = document.getElementById("main-card");
+      const mockup = document.getElementById("iphone-mockup");
+      if (!card || !mockup) return;
+      const r    = card.getBoundingClientRect();
+      card.style.setProperty("--mouse-x", (e.clientX - r.left) + "px");
+      card.style.setProperty("--mouse-y", (e.clientY - r.top)  + "px");
+      const xVal = (e.clientX / window.innerWidth  - .5) * 2;
+      const yVal = (e.clientY / window.innerHeight - .5) * 2;
+      gsap.to(mockup, { rotationY: xVal * 12, rotationX: -yVal * 12, ease: "power3.out", duration: 1.2 });
+    });
+  });
+
+  /* ── Scroll reveal (sections below hero) ───────────────────── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add("visible"); revealObs.unobserve(e.target); }
+    });
+  }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+  /* ── Smooth scroll ──────────────────────────────────────────── */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener("click", e => {
+      const t = document.querySelector(a.getAttribute("href"));
+      if (t) { e.preventDefault(); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 72, behavior: "smooth" }); }
+    });
+  });
+</script>
+</body>
+</html>
